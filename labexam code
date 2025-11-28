@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortened Live Search Filter</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        #search-input { padding: 12px; width: 100%; margin-bottom: 20px; border: 1px solid #007bff; border-radius: 5px; box-sizing: border-box; font-size: 16px; }
+        #student-table { width: 100%; border-collapse: collapse; }
+        #student-table th, #student-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        #student-table th { background-color: #007bff; color: white; }
+        .no-results { color: #dc3545; font-style: italic; text-align: center !important; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+    <h2>Live Student Search Filter</h2>
+
+    <input type="text" id="search-input" placeholder="Search by name or roll number...">
+
+    <table id="student-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody id="student-list">
+            </tbody>
+    </table>
+
+    <script>
+        // 1. Data and DOM References
+        const students = [
+            { name: "Alice Johnson", rollNumber: "R1001", grade: "A" },
+            { name: "Bob Smith", rollNumber: "R1002", grade: "B" },
+            { name: "Charlie Brown", rollNumber: "R1003", grade: "A+" },
+            { name: "David Lee", rollNumber: "R1004", grade: "C" },
+            { name: "Eve Davis", rollNumber: "R1005", grade: "B+" },
+            { name: "Frank Miller", rollNumber: "R1006", grade: "A" },
+        ];
+        
+        const searchInput = document.getElementById('search-input');
+        const listBody = document.getElementById('student-list');
+        
+        /**
+         * Renders the list of students (or a 'No results' message).
+         * @param {Array<Object>} studentArray - The list to display.
+         */
+        const renderList = (studentArray) => {
+            listBody.innerHTML = ''; // Clear existing rows
+            
+            if (studentArray.length === 0) {
+                listBody.innerHTML = `<tr><td colspan="3" class="no-results">No students match your search criteria.</td></tr>`;
+                return;
+            }
+
+            // Map the student array to an array of HTML table row strings
+            const rowsHTML = studentArray.map(s => `
+                <tr>
+                    <td>${s.name}</td>
+                    <td>${s.rollNumber}</td>
+                    <td>${s.grade}</td>
+                </tr>
+            `).join(''); // Join them into a single string
+
+            listBody.innerHTML = rowsHTML; // Set content once
+        };
+
+        /**
+         * Filters the students and updates the UI on keyup.
+         */
+        const filterStudents = () => {
+            const term = searchInput.value.toLowerCase();
+            
+            // Filter logic using a single return statement
+            const filtered = students.filter(s => 
+                s.name.toLowerCase().includes(term) || s.rollNumber.toLowerCase().includes(term)
+            );
+
+            renderList(filtered);
+        };
+
+        // 3. Setup: Attach listener and render initial list
+        searchInput.addEventListener('keyup', filterStudents);
+        
+        // Initial call to display the full list on load
+        document.addEventListener('DOMContentLoaded', () => renderList(students));
+    </script>
+
+</body>
+</html>
